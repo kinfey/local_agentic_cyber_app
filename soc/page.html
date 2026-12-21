@@ -38,6 +38,11 @@ svg text{font-family:inherit}
 .elab{fill:#9db0d3;font-size:11px}.nt{fill:#e6ecf7;font-size:13px;font-weight:600}.ns{fill:#8fa0bf;font-size:11px}
 .btn-s{padding:3px 8px;font-size:12px;margin-right:4px}
 .foot{color:var(--mut);font-size:12px;margin-top:8px}
+body.static #run,body.static #stop,body.static #scn,body.static #t_scn,body.static .btn-s{display:none}
+#stepper{display:none;gap:8px;align-items:center;flex-wrap:wrap}body.static #stepper{display:flex}
+#stepper button.on{border-color:var(--amber);color:var(--amber)}
+.dim{opacity:.28;transition:opacity .4s}.ag,.card{transition:opacity .4s}
+.banner{display:none;background:#102a43;border:1px solid #2f7fd1;color:#b9d8ff;border-radius:10px;padding:8px 14px;margin-bottom:16px;font-size:13px}body.static .banner{display:block}
 </style>
 </head>
 <body>
@@ -53,10 +58,12 @@ svg text{font-family:inherit}
     <select id="scn" style="min-width:300px"></select>
     <button class="primary" id="run"></button>
     <button id="stop"></button>
+    <div id="stepper"></div>
     <span id="stat" class="chip"></span>
     <span class="sp"></span><span id="scn_desc" style="color:var(--mut);font-size:12px;max-width:520px"></span>
   </div>
 
+  <div class="banner" id="banner"></div>
   <div class="kpis" id="kpis"></div>
 
   <div class="card">
@@ -78,7 +85,7 @@ svg text{font-family:inherit}
 <script>
 const L={
 "en":{title:"Agentic Cyber Solution — Red / Blue / Green sub agents",sub:"DeepSeek Harness + llama.cpp (Metal, INT4) + lokinfey/qwen3.5-cyber-4b, running in a Docker sandbox. All targets are simulated.",
- scn:"Scenario",run:"Run",stop:"Stop",lang:"Language",idle:"Idle",running:"Running",done:"Done",error:"Error",pending:"Pending",skipped:"Not in scenario",timeout:"Timed out",stopped:"Stopped",
+ playp:"Play",pausep:"Pause",allp:"All",stepn:"Step",banner:"Static snapshot of a real run (protect: Red → Blue → Green). The data flow replays in order. To run scenarios yourself, start the app locally (see README).",scn:"Scenario",run:"Run",stop:"Stop",lang:"Language",idle:"Idle",running:"Running",done:"Done",error:"Error",pending:"Pending",skipped:"Not in scenario",timeout:"Timed out",stopped:"Stopped",
  s_protect:"Protect against a threat (Red → Blue → Green)",s_triage:"Alert storm: Blue team triage & detection",s_posture:"Posture hardening: Green team prioritization",
  d_protect:"Mirrors the Microsoft 'Protect Against a Threat' playbook: Red recon exposes the gaps, Blue triages the resulting alerts and writes detections, Green ranks the fixes. Humans approve actions.",
  d_triage:"Pre-recorded attack traffic plus benign noise (monitoring, scanner, campaign). Blue agents use threat intel, triage every alert and author detection rules.",
@@ -96,7 +103,7 @@ const L={
  mislead:"Lead routing",
  V1:"IDOR on order API",V2:"Reflected XSS in search",V3:"Default admin credentials",V4:"Exposed backup config"},
 "zh-CN":{title:"智能体网络安全方案 — 红 / 蓝 / 绿 三个子智能体",sub:"DeepSeek Harness + llama.cpp（Metal，INT4）+ lokinfey/qwen3.5-cyber-4b，运行在 Docker 沙箱中。所有目标均为模拟环境。",
- scn:"场景",run:"运行",stop:"停止",lang:"语言",idle:"空闲",running:"运行中",done:"完成",error:"错误",pending:"等待中",skipped:"不在本场景",timeout:"超时",stopped:"已停止",
+ playp:"播放",pausep:"暂停",allp:"全部",stepn:"步骤",banner:"这是一次真实运行（protect：红 → 蓝 → 绿）的静态快照，数据流按顺序回放。要自己运行场景，请在本地启动应用（见 README）。",scn:"场景",run:"运行",stop:"停止",lang:"语言",idle:"空闲",running:"运行中",done:"完成",error:"错误",pending:"等待中",skipped:"不在本场景",timeout:"超时",stopped:"已停止",
  s_protect:"防御威胁（红 → 蓝 → 绿）",s_triage:"告警风暴：蓝队分诊与检测",s_posture:"安全态势加固：绿队优先级排序",
  d_protect:"对应微软“Protect Against a Threat”剧本：红队侦察暴露缺口，蓝队研判告警并编写检测，绿队对修复项排序，高影响操作需人工批准。",
  d_triage:"预置攻击流量与良性噪声（监控、扫描器、营销活动）。蓝队智能体使用威胁情报，逐条分诊告警并编写检测规则。",
@@ -114,7 +121,7 @@ const L={
  mislead:"主智能体路由",
  V1:"订单接口越权（IDOR）",V2:"搜索页反射型 XSS",V3:"默认管理员凭据",V4:"备份配置文件暴露"},
 "zh-TW":{title:"代理式資安方案 — 紅 / 藍 / 綠 三個子代理",sub:"DeepSeek Harness + llama.cpp（Metal，INT4）+ lokinfey/qwen3.5-cyber-4b，執行於 Docker 沙箱中。所有目標皆為模擬環境。",
- scn:"情境",run:"執行",stop:"停止",lang:"語言",idle:"閒置",running:"執行中",done:"完成",error:"錯誤",pending:"等待中",skipped:"不在本情境",timeout:"逾時",stopped:"已停止",
+ playp:"播放",pausep:"暫停",allp:"全部",stepn:"步驟",banner:"這是一次真實執行（protect：紅 → 藍 → 綠）的靜態快照，資料流依序重播。若要自行執行情境，請在本機啟動應用程式（見 README）。",scn:"情境",run:"執行",stop:"停止",lang:"語言",idle:"閒置",running:"執行中",done:"完成",error:"錯誤",pending:"等待中",skipped:"不在本情境",timeout:"逾時",stopped:"已停止",
  s_protect:"防禦威脅（紅 → 藍 → 綠）",s_triage:"警示風暴：藍隊分流與偵測",s_posture:"安全態勢強化：綠隊優先順序",
  d_protect:"對應微軟「Protect Against a Threat」劇本：紅隊偵察暴露缺口，藍隊研判警示並撰寫偵測，綠隊排序修復項目，高影響動作須人工核准。",
  d_triage:"預先錄製的攻擊流量與良性雜訊（監控、掃描器、行銷活動）。藍隊代理使用威脅情報，逐筆分流警示並撰寫偵測規則。",
@@ -200,11 +207,37 @@ const EDGEMAP={"orchestrator>lead":["e_ui_orch","e_orch_lead"],"lead>red":["e_le
 function paintFlow(){
  document.querySelectorAll(".edge").forEach(e=>e.classList.remove("live"));document.querySelectorAll(".node").forEach(e=>e.classList.remove("act"));
  if(!S)return;
+ if(STATIC)return paintStep();
  const now=S.now,recent=(S.flow||[]).filter(f=>now-f.t<(S.running?25:0));
  recent.forEach(f=>(EDGEMAP[f.src+">"+f.dst]||[]).forEach(id=>$(id)?.classList.add("live")));
  if(S.running){["e_llm","e_user"].forEach(id=>$(id)?.classList.add("live"));$("n_llm")?.classList.add("act");
   if(S.phase&&$("n_"+S.phase))$("n_"+S.phase).classList.add("act");$("n_lead")?.classList.add("act");
   const z={red:"shop",blue:"siem",green:"post"}[S.phase];if(z)$("n_"+z)?.classList.add("act")}
+}
+
+/* ---------- static replay (GitHub Pages) ---------- */
+const STATIC=!!window.SNAPSHOT;let step=0,playing=true,timer=null;
+const R3=["red","blue","green"],ZN={red:"shop",blue:"siem",green:"post"},ZE={red:["e_red_shop"],blue:["e_blue_soc","e_shop_siem"],green:["e_green_posture","e_siem_post"]};
+function paintStep(){
+ const on=(k,ids)=>ids.forEach(id=>$(id)?.classList.add(k));
+ document.querySelectorAll(".edge").forEach(e=>e.classList.remove("live"));document.querySelectorAll(".node").forEach(e=>e.classList.remove("act"));
+ if(step<3){const r=R3[step];
+  on("live",["e_user","e_ui_orch","e_orch_lead","e_llm","e_lead_"+r,...ZE[r]]);
+  on("act",["n_lead","n_llm","n_"+r,"n_"+ZN[r]])}
+ const boxes={red:$("redtbl").parentElement,blue:$("bluetbl").parentElement,green:$("greentbl").parentElement};
+ document.querySelectorAll(".ag").forEach((el,i)=>el.classList.toggle("dim",step<3&&i>step));
+ R3.forEach((r,i)=>boxes[r].classList.toggle("dim",step<3&&i>step));
+ document.querySelectorAll("#stepper button[data-s]").forEach(b=>b.classList.toggle("on",+b.dataset.s===step));
+ $("pp").textContent=(playing?"⏸ "+t("pausep"):"▶ "+t("playp"));
+}
+function goStep(n){step=n;paintStep()}
+function tick(){if(!playing)return;step=(step+1)%4;paintStep()}
+function buildStepper(){
+ const names=["① "+t("red"),"② "+t("blue"),"③ "+t("green"),t("allp")];
+ $("stepper").innerHTML=`<button id="pp"></button>`+names.map((n,i)=>`<button data-s="${i}">${esc(n)}</button>`).join("");
+ $("pp").onclick=()=>{playing=!playing;paintStep()};
+ document.querySelectorAll("#stepper button[data-s]").forEach(b=>b.onclick=()=>{playing=false;goStep(+b.dataset.s)});
+ $("banner").textContent=t("banner");
 }
 
 /* ---------- render ---------- */
@@ -260,8 +293,10 @@ async function decide(id,a){await fetch(`/api/proposals/${id}/${a}`,{method:"POS
 $("run").onclick=async()=>{await fetch("/api/run?scenario="+$("scn").value,{method:"POST"});poll()};
 $("stop").onclick=async()=>{await fetch("/api/stop",{method:"POST"})};
 $("scn").onchange=()=>{$("scn_desc").textContent=t("d_"+$("scn").value)};
-$("lang").value=lang;$("lang").onchange=e=>{lang=e.target.value;localStorage.setItem("soc_lang",lang);renderStatic();render()};
-arch();renderStatic();poll();setInterval(poll,2000);
+$("lang").value=lang;$("lang").onchange=e=>{lang=e.target.value;localStorage.setItem("soc_lang",lang);renderStatic();if(STATIC)buildStepper();render()};
+arch();renderStatic();
+if(STATIC){document.body.classList.add("static");S=window.SNAPSHOT;S.now=S.finished;S.running=false;buildStepper();render();timer=setInterval(tick,3500)}
+else{poll();setInterval(poll,2000)}
 </script>
 </body>
 </html>

@@ -17,6 +17,8 @@ The repository contains two cases that share the same OpenAI-compatible model en
 
 Chinese version: [README.zh.md](README.zh.md)
 
+**Live (read-only) results:** https://kinfey.github.io/local_agentic_cyber_app/ — snapshots of real runs for both cases; the Case 2 data flow replays Red → Blue → Green. The Run buttons exist only when you run the app locally. Regenerate the pages with `python -m soc.export_static`.
+
 ## What is agentic security?
 
 Agentic security applies AI agents — LLMs that plan, call tools and act — to security work, and also treats those agents as

@@ -17,6 +17,8 @@
 
 English version: [README.md](README.md)
 
+**在线（只读）结果：** https://kinfey.github.io/local_agentic_cyber_app/ — 两个案例真实运行的快照；案例 2 的数据流按 红 → 蓝 → 绿 回放。只有在本地运行应用时才有“运行”按钮。用 `python -m soc.export_static` 重新生成页面。
+
 ## 什么是 Agentic 安全？
 
 Agentic 安全指把能规划、调用工具并执行动作的 AI 智能体用于安全工作，同时也把这些智能体本身视为必须被约束的新攻击面。
