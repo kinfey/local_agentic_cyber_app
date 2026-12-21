@@ -1,0 +1,10 @@
+.venv/
+models/
+llama.cpp/
+__pycache__/
+*.log
+.DS_Store
+data/
+results*.json
+dashboard.html
+nohup.out

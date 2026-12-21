@@ -1,0 +1,6 @@
+agent-framework
+deepseek-harness-sdk
+fastapi
+uvicorn
+httpx
+huggingface_hub

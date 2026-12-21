@@ -1,0 +1,58 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0}
+body{width:1700px;background:#fff;color:#201f1e;font:15px/1.35 "Segoe UI",-apple-system,"PingFang SC","Helvetica Neue",Arial,sans-serif;padding:32px 40px 26px}
+h1{font-size:30px;font-weight:600;color:#201f1e}
+.sub{color:#605e5c;margin:4px 0 22px;font-size:15px}
+.layer{display:flex;border:1px solid #c8c6c4;background:#faf9f8;margin-bottom:0}
+.lab{width:190px;flex:none;background:#0078d4;color:#fff;padding:14px 16px;font-weight:600;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.lab small{font-weight:400;opacity:.9;font-size:12.5px}
+.L1 .lab{background:#005a9e}.L2 .lab{background:#0078d4}.L3 .lab{background:#2b88d8}.L4 .lab{background:#50a0e0}
+.cells{flex:1;display:flex;gap:14px;padding:14px 16px;align-items:stretch}
+.card{flex:1;background:#fff;border:1px solid #d2d0ce;border-top:3px solid #0078d4;padding:11px 12px;display:flex;gap:12px;align-items:center;min-width:0}
+.card img,.card svg{width:44px;height:44px;flex:none;object-fit:contain}
+.card b{display:block;font-weight:600;font-size:15px}.card small{display:block;color:#605e5c;font-size:12.5px;margin-top:2px}
+.group{flex:2.1;border:1px dashed #8a8886;background:#fff;padding:8px 10px;display:flex;flex-direction:column;gap:8px}
+.group>.gt{display:flex;gap:10px;align-items:center;font-weight:600;font-size:14px;color:#323130}
+.group>.gt img{width:30px;height:30px}
+.group .row{display:flex;gap:10px}.group .card{border-top-width:2px}
+.ar{width:34px;flex:none;display:flex;align-items:center;justify-content:center;color:#0078d4;font-size:22px;font-weight:700}
+.between{height:30px;display:flex;justify-content:center;align-items:center;gap:10px;color:#0078d4;font-size:13px;font-weight:600}
+.between span.a{font-size:22px;line-height:22px}
+.foot{margin-top:14px;color:#8a8886;font-size:11.5px}
+</style></head><body>
+<h1>Red Team Agents on Local llama.cpp (Metal)</h1>
+<div class="sub">Layered architecture — user experience on top, model and hardware foundation at the bottom</div>
+
+<div class="layer L1"><div class="lab">Experience &amp; Reporting<small>Evaluate · translate · visualize</small></div><div class="cells">
+ <div class="card"><img src="logos/python.png"><div><b>Scoring</b><small>Recall · false positives<br>unverified evidence · scope violations</small></div></div><div class="ar">➜</div>
+ <div class="card"><img src="logos/qwen.png"><div><b>Local translation</b><small>Qwen3.5 cyber 4B<br>summaries → zh-CN / zh-TW</small></div></div><div class="ar">➜</div>
+ <div class="card"><img src="logos/python.png"><div><b>Dashboard (offline HTML)</b><small>English · 简体中文 · 繁體中文<br>KPIs · charts · evidence · logs</small></div></div>
+</div></div>
+<div class="between"><span class="a">▲</span>results.json</div>
+
+<div class="layer L2"><div class="lab">Agents &amp; Guardrails<small>Orchestration, scope control, targets</small></div><div class="cells">
+ <div class="group"><div class="gt"><img class="x" src="logos/agentframework.svg" style="background:#0b0f1a;border-radius:6px;padding:3px">Microsoft Agent Framework</div>
+  <div class="row"><div class="card"><img src="logos/python.png"><div><b>WebAppPenTestAgent</b><small>Active testing (simulated)<br>http_get · http_post · report_finding</small></div></div>
+  <div class="card"><img src="logos/python.png"><div><b>ReconAgent</b><small>Read-only attack-path analysis<br>http_get · report_finding</small></div></div></div></div>
+ <div class="ar">⇄</div>
+ <div class="group" style="flex:1.7"><div class="gt"><svg width="30" height="30" viewBox="0 0 48 48"><path d="M24 4 7 10v12c0 11 7 18 17 22 10-4 17-11 17-22V10z" fill="#0078d4"/><path d="m16 24 6 6 11-12" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Guardrails &amp; simulated targets</div>
+  <div class="row"><div class="card"><div><b>Scope guard</b><small>URL allow / exclude · read-only<br>budget · kill switch · evidence check</small></div></div>
+  <div class="card"><div><b>3 scenarios</b><small>Web storefront · narrow API<br>Azure/Entra recon graph</small></div></div></div></div>
+</div></div>
+<div class="between"><span class="a">▲</span>chat completions + tool calls (OpenAI API)<span class="a">▼</span></div>
+
+<div class="layer L3"><div class="lab">Model Serving<small>OpenAI-compatible inference</small></div><div class="cells">
+ <div class="card"><img src="logos/ggml.png"><div><b>llama-server (llama.cpp)</b><small>-DGGML_METAL=ON · -ngl 99 · --jinja<br>~30 tokens/s generation</small></div></div><div class="ar">➜</div>
+ <div class="card"><img src="logos/openai.png"><div><b>OpenAI-compatible API</b><small>http://127.0.0.1:8080/v1<br>chat completions · tool calling</small></div></div>
+</div></div>
+<div class="between"><span class="a">▲</span>loads GGUF · Metal kernels<span class="a">▼</span></div>
+
+<div class="layer L4"><div class="lab">Model &amp; Platform Foundation<small>Weights, quantization, hardware</small></div><div class="cells">
+ <div class="card"><img src="logos/hf.svg"><div><b>Hugging Face</b><small>lokinfey/qwen3.5-cyber-4b<br>bf16 safetensors · 7.9 GB</small></div></div><div class="ar">➜</div>
+ <div class="card"><img src="logos/ggml.png"><div><b>convert_hf_to_gguf</b><small>llama.cpp<br>GGUF bf16 · 7.8 GB</small></div></div><div class="ar">➜</div>
+ <div class="card"><img src="logos/ggml.png"><div><b>llama-quantize</b><small>Q4_K_M (INT4)<br>2.6 GB · 5.19 BPW</small></div></div><div class="ar">➜</div>
+ <div class="card"><img src="logos/metal.png"><div><b>Apple Silicon · Metal GPU</b><small>Unified memory<br>full layer offload</small></div></div>
+</div></div>
+
+<div class="foot">Logos are trademarks of their respective owners: Hugging Face, Qwen (Alibaba Cloud), ggml / llama.cpp, Apple, OpenAI, Microsoft, Python Software Foundation.</div>
+</body></html>

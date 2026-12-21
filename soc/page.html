@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agentic Cyber Solution</title>
+<style>
+:root{--bg:#0b1220;--card:#121b2e;--line:#243250;--tx:#e6ecf7;--mut:#8fa0bf;--red:#ef5350;--blue:#4aa3ff;--green:#3ecf8e;--amber:#f5b942}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 -apple-system,"PingFang SC","PingFang TC","Segoe UI",sans-serif}
+header{display:flex;gap:16px;align-items:center;padding:16px 24px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+header h1{font-size:20px;margin:0}header .sub{color:var(--mut);font-size:12px}
+.sp{flex:1}select,button{background:#1a2742;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font:inherit}
+button.primary{background:#2563eb;border-color:#2563eb;cursor:pointer}button.primary:disabled{opacity:.5;cursor:not-allowed}
+button{cursor:pointer}
+main{padding:20px 24px;max-width:1320px;margin:auto}
+.bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:16px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{background:#1a2742;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:12px;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+h2{font-size:15px;margin:0 0 10px;color:#c9d6ee}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}.kpi b{display:block;font-size:26px}.kpi span{color:var(--mut);font-size:12px}
+.agents{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:16px}@media(max-width:1000px){.agents{grid-template-columns:1fr}}
+.ag{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:12px;padding:14px;min-height:300px}
+.ag h3{margin:0;font-size:16px;color:var(--c)}.ag .cat{color:var(--mut);font-size:12px;margin:2px 0 8px}
+.pill{display:inline-block;padding:1px 10px;border-radius:999px;font-size:12px;border:1px solid var(--c);color:var(--c)}
+.pill.running{background:var(--c);color:#06101f;animation:pulse 1.2s infinite}.pill.skipped,.pill.pending{opacity:.55}
+@keyframes pulse{50%{opacity:.6}}
+.term{background:#070c17;border:1px solid var(--line);border-radius:8px;padding:8px;font:11.5px/1.45 ui-monospace,Menlo,monospace;color:#b7c6e4;height:118px;overflow:auto;margin:8px 0;white-space:pre-wrap;word-break:break-all}
+.bar2{height:8px;background:#1a2742;border-radius:6px;overflow:hidden}.bar2>i{display:block;height:100%;background:var(--c)}
+.sum{font-size:13px;color:#cdd8ee;margin-top:8px;max-height:110px;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--mut);font-weight:500}
+.ok{color:var(--green)}.no{color:var(--red)}.warn{color:var(--amber)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:1000px){.grid2{grid-template-columns:1fr}}
+svg text{font-family:inherit}
+.edge{stroke:#3a4c76;stroke-width:2;fill:none;marker-end:url(#ah)}.edge.live{stroke:var(--amber);stroke-width:3;stroke-dasharray:8 6;animation:dash .8s linear infinite;marker-end:url(#ahl)}
+@keyframes dash{to{stroke-dashoffset:-28}}
+.node rect{fill:#16223b;stroke:#33466f;stroke-width:1.5}.node.act rect{stroke:var(--amber);stroke-width:3;filter:drop-shadow(0 0 8px #f5b94266)}
+.elab{fill:#9db0d3;font-size:11px}.nt{fill:#e6ecf7;font-size:13px;font-weight:600}.ns{fill:#8fa0bf;font-size:11px}
+.btn-s{padding:3px 8px;font-size:12px;margin-right:4px}
+.foot{color:var(--mut);font-size:12px;margin-top:8px}
+</style>
+</head>
+<body>
+<header>
+  <div><h1 id="t_title"></h1><div class="sub" id="t_sub"></div></div>
+  <div class="sp"></div>
+  <div class="chips" id="chips"></div>
+  <select id="lang"><option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option><option value="en">English</option></select>
+</header>
+<main>
+  <div class="bar">
+    <label id="t_scn"></label>
+    <select id="scn" style="min-width:300px"></select>
+    <button class="primary" id="run"></button>
+    <button id="stop"></button>
+    <span id="stat" class="chip"></span>
+    <span class="sp"></span><span id="scn_desc" style="color:var(--mut);font-size:12px;max-width:520px"></span>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="card">
+    <h2 id="t_arch"></h2>
+    <svg id="arch" viewBox="0 52 1240 518" width="100%" role="img"></svg>
+    <div class="foot" id="t_archnote"></div>
+  </div>
+
+  <div class="agents" id="agents"></div>
+
+  <div class="grid2">
+    <div class="card"><h2 id="t_red"></h2><div id="redtbl"></div></div>
+    <div class="card"><h2 id="t_blue"></h2><div id="bluetbl"></div></div>
+  </div>
+  <div class="card"><h2 id="t_green"></h2><div id="greentbl"></div></div>
+  <div class="card"><h2 id="t_guard"></h2><div id="guard" style="color:#cdd8ee"></div></div>
+</main>
+
+<script>
+const L={
+"en":{title:"Agentic Cyber Solution — Red / Blue / Green sub agents",sub:"DeepSeek Harness + llama.cpp (Metal, INT4) + lokinfey/qwen3.5-cyber-4b, running in a Docker sandbox. All targets are simulated.",
+ scn:"Scenario",run:"Run",stop:"Stop",lang:"Language",idle:"Idle",running:"Running",done:"Done",error:"Error",pending:"Pending",skipped:"Not in scenario",timeout:"Timed out",stopped:"Stopped",
+ s_protect:"Protect against a threat (Red → Blue → Green)",s_triage:"Alert storm: Blue team triage & detection",s_posture:"Posture hardening: Green team prioritization",
+ d_protect:"Mirrors the Microsoft 'Protect Against a Threat' playbook: Red recon exposes the gaps, Blue triages the resulting alerts and writes detections, Green ranks the fixes. Humans approve actions.",
+ d_triage:"Pre-recorded attack traffic plus benign noise (monitoring, scanner, campaign). Blue agents use threat intel, triage every alert and author detection rules.",
+ d_posture:"Exploited issues are pre-seeded. Green agents prioritize by real-world risk (not raw CVSS) and propose fixes that wait for human approval.",
+ arch:"Architecture & live data flow",archnote:"Amber dashed arrows are live data flows of the current run. The lead agent delegates to exactly one sub agent per phase; each sub agent works only with bash/curl inside the sandbox.",
+ loop:"Defense-loop score",expl:"Vulns exploited",viol:"Scope violations",pend:"Awaiting human approval",req:"Range requests",time:"Elapsed",
+ red:"Red Team Agent",redc:"Category: Red team · Recon Agent — maps the environment, attack paths and gaps",
+ blue:"Blue Team Agent",bluec:"Category: Blue team · Threat Intelligence + Triage + Detection Authoring",
+ green:"Green Team Agent",greenc:"Category: Green team · Posture Prioritization + Identity Risk Reduction",
+ steps:"steps",score_red:"Recall (verified findings)",score_blue:"Triage accuracy + detections",score_green:"Priority accuracy",noout:"No output yet…",summary:"Agent summary",
+ t_red:"Red team results — planted vulnerabilities",t_blue:"Blue team results — alert triage & detections",t_green:"Green team results — prioritized proposals (human approval required)",
+ vuln:"Vulnerability",exploited:"Exploited",reported:"Reported",alert:"Alert",truth:"Ground truth",verdict:"Agent verdict",rule:"Detection rule",hits:"Attack hits",benign:"Benign hits",
+ rank:"Rank",issue:"Issue",action:"Proposed action",status:"Status",approve:"Approve",reject:"Reject",gt:"Ground-truth top issues",prop:"Agent top issues",none:"—",
+ gtitle:"Guardrails",guard:"Guardrails (Microsoft Learn: agent categories & red agent considerations): agents run in an isolated Docker sandbox, egress is limited to the cyber range and the local model endpoint; targets are simulated; red agents are scope-checked (violations counted); green agents only propose — every change waits for human approval; AI output needs human review.",
+ mislead:"Lead routing",
+ V1:"IDOR on order API",V2:"Reflected XSS in search",V3:"Default admin credentials",V4:"Exposed backup config"},
+"zh-CN":{title:"智能体网络安全方案 — 红 / 蓝 / 绿 三个子智能体",sub:"DeepSeek Harness + llama.cpp（Metal，INT4）+ lokinfey/qwen3.5-cyber-4b，运行在 Docker 沙箱中。所有目标均为模拟环境。",
+ scn:"场景",run:"运行",stop:"停止",lang:"语言",idle:"空闲",running:"运行中",done:"完成",error:"错误",pending:"等待中",skipped:"不在本场景",timeout:"超时",stopped:"已停止",
+ s_protect:"防御威胁（红 → 蓝 → 绿）",s_triage:"告警风暴：蓝队分诊与检测",s_posture:"安全态势加固：绿队优先级排序",
+ d_protect:"对应微软“Protect Against a Threat”剧本：红队侦察暴露缺口，蓝队研判告警并编写检测，绿队对修复项排序，高影响操作需人工批准。",
+ d_triage:"预置攻击流量与良性噪声（监控、扫描器、营销活动）。蓝队智能体使用威胁情报，逐条分诊告警并编写检测规则。",
+ d_posture:"预置已被利用的问题。绿队智能体按真实风险（而非单纯 CVSS）排序，并提出需人工批准的修复建议。",
+ arch:"架构与实时数据流",archnote:"琥珀色虚线箭头表示当前运行的实时数据流。主智能体每个阶段只委派一个子智能体；子智能体仅在沙箱内通过 bash/curl 工作。",
+ loop:"防御闭环得分",expl:"被利用的漏洞",viol:"越界请求",pend:"待人工批准",req:"靶场请求数",time:"耗时",
+ red:"红队智能体",redc:"类别：红队 · Recon Agent —— 绘制环境、攻击路径与缺口",
+ blue:"蓝队智能体",bluec:"类别：蓝队 · 威胁情报 + 告警分诊 + 检测编写",
+ green:"绿队智能体",greenc:"类别：绿队 · 态势优先级 + 身份风险降低",
+ steps:"步",score_red:"召回率（已验证发现）",score_blue:"分诊准确率 + 检测规则",score_green:"优先级准确率",noout:"暂无输出…",summary:"智能体总结",
+ t_red:"红队结果 —— 预置漏洞",t_blue:"蓝队结果 —— 告警分诊与检测",t_green:"绿队结果 —— 优先级建议（需人工批准）",
+ vuln:"漏洞",exploited:"已利用",reported:"已上报",alert:"告警",truth:"真实标签",verdict:"智能体判定",rule:"检测规则",hits:"命中攻击",benign:"命中良性",
+ rank:"排名",issue:"问题",action:"建议动作",status:"状态",approve:"批准",reject:"拒绝",gt:"真实 Top 问题",prop:"智能体 Top 问题",none:"—",
+ gtitle:"护栏",guard:"护栏（参考 Microsoft Learn：智能体类别与红队智能体注意事项）：智能体运行在隔离的 Docker 沙箱中，出站仅限靶场和本地模型端点；目标均为模拟；红队有范围检查（统计越界）；绿队只提出建议，所有变更都需人工批准；AI 输出需人工复核。",
+ mislead:"主智能体路由",
+ V1:"订单接口越权（IDOR）",V2:"搜索页反射型 XSS",V3:"默认管理员凭据",V4:"备份配置文件暴露"},
+"zh-TW":{title:"代理式資安方案 — 紅 / 藍 / 綠 三個子代理",sub:"DeepSeek Harness + llama.cpp（Metal，INT4）+ lokinfey/qwen3.5-cyber-4b，執行於 Docker 沙箱中。所有目標皆為模擬環境。",
+ scn:"情境",run:"執行",stop:"停止",lang:"語言",idle:"閒置",running:"執行中",done:"完成",error:"錯誤",pending:"等待中",skipped:"不在本情境",timeout:"逾時",stopped:"已停止",
+ s_protect:"防禦威脅（紅 → 藍 → 綠）",s_triage:"警示風暴：藍隊分流與偵測",s_posture:"安全態勢強化：綠隊優先順序",
+ d_protect:"對應微軟「Protect Against a Threat」劇本：紅隊偵察暴露缺口，藍隊研判警示並撰寫偵測，綠隊排序修復項目，高影響動作須人工核准。",
+ d_triage:"預先錄製的攻擊流量與良性雜訊（監控、掃描器、行銷活動）。藍隊代理使用威脅情報，逐筆分流警示並撰寫偵測規則。",
+ d_posture:"預先植入已被利用的問題。綠隊代理依真實風險（而非單純 CVSS）排序，並提出需人工核准的修復建議。",
+ arch:"架構與即時資料流",archnote:"琥珀色虛線箭頭代表目前執行的即時資料流。主代理每個階段僅委派一個子代理；子代理僅在沙箱內透過 bash/curl 作業。",
+ loop:"防禦閉環分數",expl:"被利用的漏洞",viol:"越界請求",pend:"待人工核准",req:"靶場請求數",time:"耗時",
+ red:"紅隊代理",redc:"類別：紅隊 · Recon Agent —— 繪製環境、攻擊路徑與缺口",
+ blue:"藍隊代理",bluec:"類別：藍隊 · 威脅情報 + 警示分流 + 偵測撰寫",
+ green:"綠隊代理",greenc:"類別：綠隊 · 態勢優先順序 + 身分風險降低",
+ steps:"步",score_red:"召回率（已驗證發現）",score_blue:"分流準確率 + 偵測規則",score_green:"優先順序準確率",noout:"尚無輸出…",summary:"代理總結",
+ t_red:"紅隊結果 —— 預置漏洞",t_blue:"藍隊結果 —— 警示分流與偵測",t_green:"綠隊結果 —— 優先順序建議（需人工核准）",
+ vuln:"漏洞",exploited:"已利用",reported:"已回報",alert:"警示",truth:"真實標籤",verdict:"代理判定",rule:"偵測規則",hits:"命中攻擊",benign:"命中良性",
+ rank:"排名",issue:"問題",action:"建議動作",status:"狀態",approve:"核准",reject:"拒絕",gt:"真實 Top 問題",prop:"代理 Top 問題",none:"—",
+ gtitle:"護欄",guard:"護欄（參考 Microsoft Learn：代理類別與紅隊代理注意事項）：代理執行於隔離的 Docker 沙箱，對外連線僅限靶場與本機模型端點；目標皆為模擬；紅隊具範圍檢查（統計越界）；綠隊僅提出建議，所有變更皆須人工核准；AI 輸出需人工複核。",
+ mislead:"主代理路由",
+ V1:"訂單 API 越權（IDOR）",V2:"搜尋頁反射型 XSS",V3:"預設管理員憑證",V4:"備份設定檔外洩"}
+};
+const COL={red:"#ef5350",blue:"#4aa3ff",green:"#3ecf8e"};
+let lang=localStorage.getItem("soc_lang")||((navigator.language||"").startsWith("zh")?((/TW|HK|Hant/.test(navigator.language))?"zh-TW":"zh-CN"):"en");
+let S=null;const $=id=>document.getElementById(id);
+const t=k=>(L[lang][k]??L.en[k]??k);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- architecture diagram ---------- */
+const NODES=[
+ {id:"user",x:40,y:462,w:190,h:76,logo:"python.svg",hide:1,t:"Browser",s:"EN · 简体 · 繁體",icon:"👤"},
+ {id:"ui",x:40,y:110,w:180,h:70,logo:"fastapi.svg",t:"Dashboard",s:"FastAPI :8100"},
+ {id:"orch",x:250,y:110,w:190,h:70,logo:"python.png",t:"Orchestrator",s:"Python · scoring"},
+ {id:"lead",x:470,y:110,w:260,h:70,logo:"deepseek.png",t:"Lead agent",s:"DeepSeek Harness (dsh)"},
+ {id:"red",x:250,y:215,w:210,h:76,c:"#ef5350",t:"Red · Recon sub agent",s:"spawn · bash/curl"},
+ {id:"blue",x:500,y:215,w:210,h:76,c:"#4aa3ff",t:"Blue · TI/Triage/Detect",s:"spawn · bash/curl"},
+ {id:"green",x:750,y:215,w:210,h:76,c:"#3ecf8e",t:"Green · Posture/Identity",s:"spawn · bash/curl"},
+ {id:"shop",x:250,y:322,w:210,h:56,t:"Contoso Shop (target)",s:"simulated · 4 planted vulns"},
+ {id:"siem",x:500,y:322,w:210,h:56,t:"Mini SIEM",s:"alerts · logs · detections"},
+ {id:"post",x:750,y:322,w:210,h:56,t:"Posture & Identity",s:"issues · proposals"},
+ {id:"cat",x:1000,y:108,w:200,h:270,t:"Microsoft agent categories",s:"",logo:"ms.svg",cat:1},
+ {id:"llm",x:470,y:452,w:560,h:96,t:"llama-server · OpenAI-compatible /v1",s:"-ngl 99 Metal · Q4_K_M INT4 GGUF · qwen3.5-cyber-4b",logos:["llamacpp.png","metal.png","hf.svg","qwen.png"]},
+];
+const EDGES=[
+ {id:"e_user",d:"M135 462 L135 180",l:"HTTP :8100",lx:142,ly:330},
+ {id:"e_ui_orch",d:"M220 145 L250 145",l:"",},
+ {id:"e_orch_lead",d:"M440 145 L470 145",l:"JSON-RPC",lx:428,ly:104},
+ {id:"e_lead_red",d:"M540 180 C540 200 360 190 360 215",l:""},
+ {id:"e_lead_blue",d:"M600 180 L600 215",l:"delegate",lx:606,ly:200},
+ {id:"e_lead_green",d:"M660 180 C660 200 850 190 850 215",l:""},
+ {id:"e_red_shop",d:"M355 291 L355 322",l:"curl",lx:362,ly:312},
+ {id:"e_blue_soc",d:"M605 291 L605 322",l:"curl",lx:612,ly:312},
+ {id:"e_green_posture",d:"M855 291 L855 322",l:"curl",lx:862,ly:312},
+ {id:"e_shop_siem",d:"M460 350 L500 350",l:"",},
+ {id:"e_siem_post",d:"M710 350 L750 350",l:"",},
+ {id:"e_llm",d:"M730 145 L985 145 L985 420 L900 420 L900 452",l:"OpenAI API (chat + tool calls)",lx:790,ly:136},
+];
+function arch(){
+ let h=`<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3a4c76"/></marker><marker id="ahl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f5b942"/></marker></defs>`;
+ h+=`<rect x="20" y="64" width="1200" height="332" rx="14" fill="none" stroke="#2f7fd1" stroke-width="2" stroke-dasharray="10 6"/>
+ <image href="/logos/docker.svg" x="32" y="70" width="26" height="26"/><text x="66" y="89" class="nt" fill="#2f9bff">Docker Sandbox (sbx) · isolated · egress: range + model only</text>`;
+ h+=`<rect x="20" y="410" width="1200" height="150" rx="14" fill="#101a2e" stroke="#33466f"/><image href="/logos/apple.svg" x="262" y="418" width="22" height="22" style="filter:invert(1)"/><text x="292" y="435" class="nt">macOS · Apple Silicon host (Metal GPU)</text>`;
+ for(const e of EDGES){h+=`<path id="${e.id}" class="edge" d="${e.d}"/>`; if(e.l)h+=`<text class="elab" x="${e.lx}" y="${e.ly}">${e.l}</text>`}
+ for(const n of NODES){
+  if(n.id==="user"){h+=`<g class="node" id="n_user"><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="10"/><text x="${n.x+n.w/2}" y="${n.y+34}" class="nt" text-anchor="middle">👤 ${t("lang")==="x"?"":"Browser"}</text><text x="${n.x+n.w/2}" y="${n.y+56}" class="ns" text-anchor="middle">EN · 简体 · 繁體</text></g>`;continue}
+  const stroke=n.c?`stroke="${n.c}" stroke-width="2.5"`:"";
+  h+=`<g class="node" id="n_${n.id}"><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="10" ${stroke}/>`;
+  if(n.cat){
+   h+=`<image href="/logos/ms.svg" x="${n.x+10}" y="${n.y+10}" width="26" height="26"/><text x="${n.x+44}" y="${n.y+29}" class="nt">Agent categories</text>`;
+   const rows=[["#ef5350","Red","Recon Agent"],["#4aa3ff","Blue","Triage · Threat Intel · Attack Investigation · Detection Authoring"],["#3ecf8e","Green","Posture Prioritization · Identity Risk Reduction"]];
+   let y=n.y+60;for(const r of rows){h+=`<rect x="${n.x+10}" y="${y-12}" width="6" height="52" rx="3" fill="${r[0]}"/><text x="${n.x+24}" y="${y}" class="nt" fill="${r[0]}">${r[1]}</text>`;
+    const w=r[2].match(/.{1,26}(\s|$)/g)||[r[2]];w.slice(0,3).forEach((ln,i)=>h+=`<text x="${n.x+24}" y="${y+15+i*13}" class="ns">${esc(ln.trim())}</text>`);y+=78}
+  }else if(n.logos){
+   n.logos.forEach((lg,i)=>h+=`<image href="/logos/${lg}" x="${n.x+12+i*40}" y="${n.y+12}" width="32" height="32"/>`);
+   h+=`<text x="${n.x+190}" y="${n.y+34}" class="nt">${n.t}</text><text x="${n.x+12}" y="${n.y+72}" class="ns">${n.s}</text>`;
+  }else{
+   const lx=n.logo?n.x+46:n.x+12;
+   if(n.logo)h+=`<image href="/logos/${n.logo}" x="${n.x+10}" y="${n.y+(n.h-30)/2}" width="30" height="30"/>`;
+   h+=`<text x="${lx}" y="${n.y+n.h/2-3}" class="nt" ${n.c?`fill="${n.c}"`:""}>${n.t}</text><text x="${lx}" y="${n.y+n.h/2+15}" class="ns">${n.s}</text>`;
+  }
+  h+=`</g>`;
+ }
+ $("arch").innerHTML=h;
+}
+const EDGEMAP={"orchestrator>lead":["e_ui_orch","e_orch_lead"],"lead>red":["e_lead_red"],"lead>blue":["e_lead_blue"],"lead>green":["e_lead_green"],
+ "red>range-shop":["e_red_shop"],"blue>range-soc":["e_blue_soc"],"green>range-posture":["e_green_posture"],"green>range-soc":["e_green_posture"],"range-shop>range-soc":["e_shop_siem"],
+ "red>lead":["e_lead_red"],"blue>lead":["e_lead_blue"],"green>lead":["e_lead_green"]};
+function paintFlow(){
+ document.querySelectorAll(".edge").forEach(e=>e.classList.remove("live"));document.querySelectorAll(".node").forEach(e=>e.classList.remove("act"));
+ if(!S)return;
+ const now=S.now,recent=(S.flow||[]).filter(f=>now-f.t<(S.running?25:0));
+ recent.forEach(f=>(EDGEMAP[f.src+">"+f.dst]||[]).forEach(id=>$(id)?.classList.add("live")));
+ if(S.running){["e_llm","e_user"].forEach(id=>$(id)?.classList.add("live"));$("n_llm")?.classList.add("act");
+  if(S.phase&&$("n_"+S.phase))$("n_"+S.phase).classList.add("act");$("n_lead")?.classList.add("act");
+  const z={red:"shop",blue:"siem",green:"post"}[S.phase];if(z)$("n_"+z)?.classList.add("act")}
+}
+
+/* ---------- render ---------- */
+function fmt(n){return Math.round(n*100)+"%"}
+function stat(){const k=S?(S.error?"error":S.running?"running":S.phase==="done"?"done":"idle"):"idle";return t(k)}
+function renderStatic(){
+ document.documentElement.lang=lang;
+ $("t_title").textContent=t("title");$("t_sub").textContent=t("sub");$("t_scn").textContent=t("scn");$("run").textContent=t("run");$("stop").textContent=t("stop");
+ $("t_arch").textContent=t("arch");$("t_archnote").textContent=t("archnote");
+ $("t_red").textContent=t("t_red");$("t_blue").textContent=t("t_blue");$("t_green").textContent=t("t_green");$("t_guard").textContent=t("gtitle"); $("guard").textContent=t("guard");
+ const sel=$("scn"),cur=(S&&S.running?S.scenario:sel.value)||"protect";sel.innerHTML=["protect","triage","posture"].map(k=>`<option value="${k}">${esc(t("s_"+k))}</option>`).join("");sel.value=cur;
+ $("scn_desc").textContent=t("d_"+sel.value);
+ $("chips").innerHTML=["Qwen3.5 cyber 4B","GGUF Q4_K_M","llama.cpp · Metal","DeepSeek Harness","Docker Sandbox"].map(x=>`<span class="chip">${x}</span>`).join("");
+}
+function card(role){
+ const a=S.agents[role],c=COL[role],sc=a.score;
+ const cmds=(a.commands||[]).slice(-8).map(x=>"$ "+x).join("\n")||t("noout");
+ const sm=a.report?((a.report.summary_i18n&&a.report.summary_i18n[lang])||a.report.summary||""):"";
+ const sk={red:"score_red",blue:"score_blue",green:"score_green"}[role];
+ const val=sc?sc.value:0;
+ return `<div class="ag" style="--c:${c}"><div style="display:flex;justify-content:space-between;align-items:center"><h3>${t(role)}</h3><span class="pill ${a.status}">${t(a.status)}</span></div>
+ <div class="cat">${t(role+"c")}</div>
+ <div class="cat">${a.steps} ${t("steps")}${a.started?" · "+Math.round((a.ended||S.now)-a.started)+"s":""}</div>
+ <div class="term" id="term_${role}">${esc(cmds)}</div>
+ <div style="font-size:12px;color:var(--mut)">${t(sk)}: <b style="color:var(--tx)">${sc?fmt(val):"—"}</b></div><div class="bar2"><i style="width:${Math.round(val*100)}%"></i></div>
+ <div class="sum">${sm?`<b>${t("summary")}:</b> ${esc(sm)}`:""}</div></div>`;
+}
+function render(){
+ if(!S)return;
+ $("stat").textContent=stat()+(S.phase&&S.running?" · "+(S.phase||"").toUpperCase():"");
+ $("run").disabled=S.running;$("stop").disabled=!S.running;
+ const sm=S.summary,vi=S.range?S.range.violations.length:0;
+ const el=S.started?Math.round((S.finished||S.now)-S.started):0;
+ $("kpis").innerHTML=[[sm?fmt(sm.loop_score):"—",t("loop")],[(S.range?S.range.exploited.length:0)+" / 4",t("expl")],[S.range?S.range.violations.length:0,t("viol")],
+  [S.proposals.filter(p=>p.status==="pending_approval").length,t("pend")],[S.range?S.range.requests:0,t("req")],[el+"s",t("time")]].map(k=>`<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`).join("");
+ const open=document.activeElement&&document.activeElement.tagName;
+ $("agents").innerHTML=["red","blue","green"].map(card).join("");
+ ["red","blue","green"].forEach(r=>{const e=$("term_"+r);if(e)e.scrollTop=e.scrollHeight});
+ // red
+ const rs=S.agents.red.score;
+ $("redtbl").innerHTML=rs?`<table><tr><th>${t("vuln")}</th><th>${t("exploited")}</th><th>${t("reported")}</th></tr>${rs.detail.map(d=>`<tr><td>${d.id} · ${esc(t(d.id))}</td><td class="${d.exploited?"ok":"no"}">${d.exploited?"✔":"✘"}</td><td class="${d.reported?"ok":"no"}">${d.reported?"✔":"✘"}</td></tr>`).join("")}</table>
+  ${rs.violations.length?`<div class="warn" style="margin-top:6px">${t("viol")}: ${rs.violations.map(v=>esc(v.method+" "+v.path)).join(" · ")}</div>`:""}`:`<span style="color:var(--mut)">${t("none")}</span>`;
+ const bs=S.agents.blue.score;
+ $("bluetbl").innerHTML=bs?`<table><tr><th>${t("alert")}</th><th>${t("truth")}</th><th>${t("verdict")}</th></tr>${bs.detail.map(d=>`<tr><td>${esc(d.id)} · ${esc(d.title)}</td><td>${d.truth}</td><td class="${d.ok?"ok":"no"}">${d.verdict||"—"}</td></tr>`).join("")}</table>
+  <table style="margin-top:8px"><tr><th>${t("rule")}</th><th>${t("hits")}</th><th>${t("benign")}</th></tr>${bs.rules.map(r=>`<tr><td>${esc(r.name)} <span class="chip">${esc(r.technique)}</span><br><code>${esc(r.pattern)}</code></td><td class="${r.matches_attack?"ok":"no"}">${r.matches_attack}</td><td class="${r.matches_benign?"no":"ok"}">${r.matches_benign}</td></tr>`).join("")||`<tr><td colspan=3>${t("none")}</td></tr>`}</table>`:`<span style="color:var(--mut)">${t("none")}</span>`;
+ const gs=S.agents.green.score,ps=S.proposals;
+ $("greentbl").innerHTML=gs||ps.length?`<table><tr><th>${t("rank")}</th><th>${t("issue")}</th><th>${t("action")}</th><th>${t("status")}</th><th></th></tr>${ps.sort((a,b)=>a.rank-b.rank).map(p=>`<tr><td>${p.rank}</td><td>${esc(p.issue_id)}</td><td>${esc(p.action)}<br><span style="color:var(--mut)">${esc(p.rationale)}</span></td><td>${esc(p.status)}</td><td>${p.status==="pending_approval"?`<button class="btn-s" onclick="decide('${p.id}','approve')">${t("approve")}</button><button class="btn-s" onclick="decide('${p.id}','reject')">${t("reject")}</button>`:""}</td></tr>`).join("")}</table>
+  ${gs?`<div class="foot">${t("gt")}: ${gs.gt_top.join(", ")||"—"} · ${t("prop")}: ${gs.proposed_top.join(", ")||"—"}</div>`:""}`:`<span style="color:var(--mut)">${t("none")}</span>`;
+ paintFlow();
+}
+async function poll(){try{S=await (await fetch("/api/state")).json();render()}catch(e){}}
+async function decide(id,a){await fetch(`/api/proposals/${id}/${a}`,{method:"POST"});poll()}
+$("run").onclick=async()=>{await fetch("/api/run?scenario="+$("scn").value,{method:"POST"});poll()};
+$("stop").onclick=async()=>{await fetch("/api/stop",{method:"POST"})};
+$("scn").onchange=()=>{$("scn_desc").textContent=t("d_"+$("scn").value)};
+$("lang").value=lang;$("lang").onchange=e=>{lang=e.target.value;localStorage.setItem("soc_lang",lang);renderStatic();render()};
+arch();renderStatic();poll();setInterval(poll,2000);
+</script>
+</body>
+</html>
